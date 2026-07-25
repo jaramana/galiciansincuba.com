@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<!-- ===========================================================================
+  THE GALICIANS IN CUBA — galiciansincuba.com
+  A visual essay built on Xan Fraga Rodríguez, "Emigración e Historia
+  Contemporánea. Galiza-Cuba" (A Coruña: AS-PG, 1994).
+
+  Companion site to arabsincuba.com. Same structure, same typography, its own
+  accent colour. If you edit one, consider whether the other needs the change.
+
+  EDITOR'S GUIDE (for hand-editing in VS Code)
+  ---------------------------------------------------------------------------
+  FILES
+    index.html      — all content, both languages (this file)
+    styles.css      — design tokens in :root at the top; edit colours there
+    scripts.js      — language toggle, hamburger, sticky scenes, reveal, charts
+    map-escolas.js  — the judicial-district choropleth; reads
+                      partidos_comprimido.geojson over HTTP (it will NOT
+                      render from a file:// preview — use a local server)
+
+  LANGUAGE — ENGLISH AND GALICIAN, both live
+    Every text element carries both variants:
+        <p class="en">English…</p>
+        <p class="gl">Galego…</p>
+    CSS shows one based on html[data-lang]; the EN·GL button in the nav
+    switches it and the choice is remembered in localStorage.
+    Keep .en/.gl as display:block on block elements — inline collapses
+    vertical margins. Use <span class="en"> for runs inside a sentence.
+    Translation review notes: ../claude/GALICIAN-REVIEW.md
+
+  THE THREE LAYOUT PATTERNS
+    1. <section class="prose">      — centred reading column. Text, figures,
+                                      galleries, tables and charts all share
+                                      its width, so nothing staggers.
+    2. <section class="sticky-scene"> — full-screen image that PINS while its
+                                      panels scroll over it. Multiple <img> in
+                                      .frames cross-fade in place: each panel
+                                      carries data-frame="N" naming the frame
+                                      to show. Every .sticky-panel MUST be a
+                                      direct child of .sticky-panels.
+    3. <figure class="figure-bleed"> — a single image breaking edge-to-edge
+                                      inside a prose section. Swap the class to
+                                      "figure" to bring it back into the column.
+
+  ADDING A FRAME TO A SCENE
+    Add an <img> to .frames, then add a .sticky-panel with the next
+    data-frame index. Frame 0 must carry class="is-active" for no-JS fallback.
+
+  IMAGES
+    Everything in /assets is used. Unused images, the book scans and the
+    original pre-restructure draft live in ../source-archive/, which is
+    deliberately outside this repository.
+
+  SECTION MAP
+    cover → introduction → I Why They Left → II The Crossing
+    → III Galicia & Cuba → IV Life in Cuba → V What They Built
+    → VI The Return → closing image → credits → footer
+============================================================================ -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Galicians in Cuba</title>
+  <meta name="description" content="Visualizing the book and research of Xan Fraga Rodríguez — Galician emigration to Cuba, and what it built on both shores.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Libre+Baskerville:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+
+<!-- ======================================================================
+     FIXED NAV
+     ====================================================================== -->
+<nav class="site-nav">
+  <a class="nav-title" href="#top"><span class="en">The Galicians in Cuba</span><span class="gl">Os Galegos en Cuba</span></a>
+  <ul class="nav-links">
+    <li><a href="#why-they-left"><span class="en">Why They Left</span><span class="gl">Por Que Marcharon</span></a></li>
+    <li><a href="#the-crossing"><span class="en">The Crossing</span><span class="gl">A Travesía</span></a></li>
+    <li><a href="#galicia-cuba"><span class="en">Galicia &amp; Cuba</span><span class="gl">Galiza e Cuba</span></a></li>
+    <li><a href="#life-in-cuba"><span class="en">Life in Cuba</span><span class="gl">A Vida en Cuba</span></a></li>
+    <li><a href="#what-they-built"><span class="en">What They Built</span><span class="gl">O Que Construíron</span></a></li>
+    <li><a href="#the-return"><span class="en">The Return</span><span class="gl">O Regreso</span></a></li>
+  </ul>
+  <div class="lang-toggle">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="gl">GL</button>
+  </div>
+  <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="nav-overlay">
+  <a href="#why-they-left"><span class="en">Why They Left</span><span class="gl">Por Que Marcharon</span></a>
+  <a href="#the-crossing"><span class="en">The Crossing</span><span class="gl">A Travesía</span></a>
+  <a href="#galicia-cuba"><span class="en">Galicia &amp; Cuba</span><span class="gl">Galiza e Cuba</span></a>
+  <a href="#life-in-cuba"><span class="en">Life in Cuba</span><span class="gl">A Vida en Cuba</span></a>
+  <a href="#what-they-built"><span class="en">What They Built</span><span class="gl">O Que Construíron</span></a>
+  <a href="#the-return"><span class="en">The Return</span><span class="gl">O Regreso</span></a>
+  <div class="lang-toggle">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="gl">GL</button>
+  </div>
+</div>
+
+<!-- ======================================================================
+     COVER
+     The building is the argument: the Centro Gallego of Havana, the palace
+     that Galician emigrants' dues paid for, now Cuba's national theatre.
+     ====================================================================== -->
+<header class="cover" id="top">
+  <img fetchpriority="high" decoding="async" class="cover-bg" src="assets/hero.jpg" alt="The former Centro Gallego of Havana, now the Gran Teatro de La Habana">
+  <div class="cover-scrim" aria-hidden="true"></div>
+  <div class="cover-content reveal">
+    <p class="eyebrow"><span class="en">A visual essay</span><span class="gl">Un ensaio visual</span></p>
+    <h1>
+      <span class="en">The Galicians<br><em>in Cuba</em></span>
+      <span class="gl">Os Galegos<br><em>en Cuba</em></span>
+    </h1>
+    <p class="cover-subtitle">
+      <span class="en">Visualizing the book and research of Xan Fraga Rodríguez</span>
+      <span class="gl">Visualización do libro e da investigación de Xan Fraga Rodríguez</span>
+    </p>
+  </div>
+  <a class="scroll-hint" href="#introduction">
+    <span class="en">Scroll</span><span class="gl">Desprazar</span>
+  </a>
+</header>
+
+<main>
+
+<!-- ======================================================================
+     INTRODUCTION
+     ====================================================================== -->
+<section class="prose" id="introduction">
+  <div class="quote reveal">
+    <p class="en">&ldquo;Galicia is poor,<br>and to Havana I go&hellip;<br>Farewell, farewell, treasures<br>of my heart!&rdquo;</p>
+    <p class="gl">&laquo;Galicia está probe,<br>i á Habana me vou&hellip;<br>¡Adiós, adiós, prendas<br>do meu corazón!&raquo;</p>
+    <p class="quote-attr">
+      <span class="en">&mdash;Rosalía de Castro, &ldquo;¡Pra a Habana!&rdquo;, <em>Follas Novas</em> (1880)</span>
+      <span class="gl">&mdash;Rosalía de Castro, &laquo;¡Pra a Habana!&raquo;, <em>Follas Novas</em> (1880)</span>
+    </p>
+  </div>
+  <hr class="rule">
+
+  <p class="en reveal">Between 1880 and 1930, more than a million Galicians left home. Set against the size of its population, no region of Spain sent a greater share of its people across the Atlantic, and no single city received more of them than Havana.</p>
+  <p class="gl reveal">Entre 1880 e 1930, máis dun millón de galegos deixaron a súa terra. En proporción á súa poboación, ningunha rexión de España enviou unha parte maior da súa xente ao outro lado do Atlántico, e ningunha cidade recibiu tantos como A Habana.</p>
+
+  <p class="en reveal">It is not, in the main, a story of adventure. It is a story about land that could not be divided again, about a conscription system that anyone with money could buy their way out of and no one without it could escape, and about a passage a family could afford only by mortgaging what little it held. Galicians left because staying had stopped working.</p>
+  <p class="gl reveal">Non é, no esencial, unha historia de aventura. É unha historia sobre unha terra que xa non se podía dividir máis, sobre un sistema de quintas do que calquera con diñeiro podía librarse e do que ninguén sen el escapaba, e sobre unha pasaxe que unha familia só podía pagar hipotecando o pouco que tiña. Os galegos marcharon porque quedar deixara de funcionar.</p>
+
+  <p class="en reveal">What they made on the other side is the surprising part. The Galician anthem was first performed in Havana, not in Galicia. The Galician Academy was conceived in Havana and paid for from Havana. The first newspaper written entirely in Galician was printed in Havana. And when the money came home it built schools, 336 of them, in a country where most adults could not read.</p>
+  <p class="gl reveal">O que fixeron na outra beira é a parte sorprendente. O himno galego interpretouse por primeira vez na Habana, non en Galiza. A Academia Galega concibiuse na Habana e pagouse desde a Habana. O primeiro xornal escrito integramente en galego imprimiuse na Habana. E cando o diñeiro volveu á casa construíu escolas, 336 delas, nun país onde a maioría dos adultos non sabía ler.</p>
+
+  <p class="en reveal">This visualization follows that circuit: the leaving, the crossing, the four centuries of Atlantic traffic that made Cuba the obvious destination, the lives made there, the institutions built there, and what came back.</p>
+  <p class="gl reveal">Esta visualización segue ese circuíto: a partida, a travesía, os catro séculos de tráfico atlántico que fixeron de Cuba o destino evidente, as vidas feitas alí, as institucións construídas alí, e o que volveu.</p>
+</section>
+
+<!-- ======================================================================
+     CHAPTER I — WHY THEY LEFT
+     ====================================================================== -->
+<section class="chapter-divider" id="why-they-left">
+  <img loading="lazy" decoding="async" class="divider-bg" src="assets/galicia-waiting.jpg" alt="" aria-hidden="true">
+  <div class="divider-content reveal">
+    <div class="chapter-num" aria-hidden="true">I</div>
+    <div class="chapter-info">
+      <p class="chapter-label"><span class="en">Chapter One</span><span class="gl">Capítulo primeiro</span></p>
+      <h2><span class="en">Why They Left</span><span class="gl">Por Que Marcharon</span></h2>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">The Land That Could Not Feed</span><span class="gl">A Terra Que Non Daba Sustentado</span></h3>
+
+  <p class="en reveal">Nineteenth-century Galicia lived on smallholdings, on the feudal land rents known as <em>foros</em>, and on agricultural labour. It was an economy with no margin. When a harvest failed or a market collapsed, nothing caught the fall.</p>
+  <p class="gl reveal">A Galiza do século XIX vivía de minifundios, das rendas feudais coñecidas como <em>foros</em> e do traballo agrícola. Era unha economía sen marxe. Cando fallaba unha colleita ou se desfacía un mercado, nada amortecía o golpe.</p>
+
+  <p class="en reveal">An inheritance system that kept subdividing already small parcels made it worse. For a son without enough land, without savings, and without a path to a household of his own, emigration was not a rejection of the family. It was a way of supporting it from a distance while building something independent.</p>
+  <p class="gl reveal">Un sistema hereditario que seguía a subdividir parcelas xa pequenas empeoraba a situación. Para un fillo sen terra abondo, sen aforros e sen camiño cara a unha casa propia, emigrar non era rexeitar a familia. Era o xeito de mantela desde lonxe mentres construía algo seu.</p>
+
+  <p class="en reveal">Three shocks in particular pushed the countryside past what it could absorb:</p>
+  <p class="gl reveal">Tres golpes en particular empurraron o campo máis alá do que podía absorber:</p>
+
+  <ul class="reveal">
+    <li class="en">Competition from French, American, Argentine and Uruguayan meat collapsed prices and cut Galician beef exports.</li>
+    <li class="en">Vine disease arrived in waves. Oidium came through the wine districts in 1850&ndash;60, mildew through the Ribeiro in 1886&ndash;87, then phylloxera in 1889&ndash;93, and each wave took a harvest with it.</li>
+    <li class="en">The ironworks closed, unable to withstand Asturian and Basque steelmaking. When the Sargadelos blast furnaces went out in 1875, they took with them much of what industrial work Galicia had.</li>
+  </ul>
+  <ul class="reveal">
+    <li class="gl">A competencia da carne francesa, americana, arxentina e uruguaia afundiu os prezos e reduciu as exportacións de vacún galego.</li>
+    <li class="gl">As enfermidades da vide chegaron en ondas. O oídio percorreu as comarcas vitícolas en 1850&ndash;60, o mildeu o Ribeiro en 1886&ndash;87 e a filoxera chegou en 1889&ndash;93, e cada onda levou consigo unha colleita.</li>
+    <li class="gl">As ferrarías pecharon, incapaces de resistir a siderurxia asturiana e vasca. Cando os altos fornos de Sargadelos se apagaron en 1875, levaron con eles boa parte do pouco traballo industrial que Galiza tiña.</li>
+  </ul>
+</section>
+
+<!-- SCENE: the countryside itself — the fields, then the people waiting -->
+<section class="sticky-scene">
+  <div class="sticky-bg">
+    <div class="frames">
+      <img loading="lazy" decoding="async" class="is-active" src="assets/s1-galicia.jpg" alt="A Galician family working a field with hand tools, late nineteenth century">
+      <img loading="lazy" decoding="async" src="assets/galicia-field.jpg" alt="Galician women and men hoeing a smallholding">
+    </div>
+    <p class="scene-caption">
+      <span class="en">Rural Galicia, late nineteenth century</span>
+      <span class="gl">Galiza rural, finais do século XIX</span>
+    </p>
+  </div>
+  <div class="sticky-panels">
+    <div class="sticky-panel panel-left" data-frame="0">
+      <div class="panel-inner">
+        <p class="en">A holding was worked by everyone in the house: women, men, the old, the young. The photographs of the period rarely show a farmer. They show a household.</p>
+        <p class="gl">A leira traballábaa toda a casa: mulleres, homes, vellos e novos. As fotografías da época poucas veces amosan un labrego. Amosan unha familia enteira.</p>
+      </div>
+    </div>
+    <div class="sticky-panel panel-left" data-frame="1">
+      <div class="panel-inner">
+        <p class="en">Divided among heirs generation after generation, the plots grew too small to feed the people standing on them.</p>
+        <p class="gl">Divididas entre herdeiros xeración tras xeración, as parcelas fixéronse pequenas de máis para alimentar a quen as traballaba.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pull-quote reveal">
+  <blockquote>
+    <span class="en">&ldquo;Misery was always the number one driving force of emigration.&rdquo;</span>
+    <span class="gl">&laquo;A miseria foi sempre o primeiro motor da emigración.&raquo;</span>
+  </blockquote>
+  <cite>&mdash; Antonio Meijide Pardo</cite>
+</div>
+
+<!-- SCENE: conscription — the price of a body -->
+<section class="sticky-scene">
+  <div class="sticky-bg">
+    <div class="frames">
+      <img loading="lazy" decoding="async" class="is-active" src="assets/s1-militar.jpg" alt="A military review in a Galician town square, late nineteenth century">
+    </div>
+    <p class="scene-caption">
+      <span class="en">Military review, A Coruña, late nineteenth century</span>
+      <span class="gl">Revista militar, A Coruña, finais do século XIX</span>
+    </p>
+  </div>
+  <div class="sticky-panels">
+    <div class="sticky-panel panel-right" data-frame="0">
+      <div class="panel-inner">
+        <p class="en">Compulsory military service, introduced in 1835, became a second grievance of the rural poor, because it could be bought out.</p>
+        <p class="gl">O servizo militar obrigatorio, instaurado en 1835, converteuse nun segundo agravio para os pobres do rural, porque se podía comprar.</p>
+      </div>
+    </div>
+    <div class="sticky-panel panel-right" data-frame="0">
+      <div class="panel-inner">
+        <p class="en">Exemption cost between 1,500 and 2,000 pesetas. Insurers would find a substitute to serve in your place for 500 to 1,250.</p>
+        <p class="gl">A exención custaba entre 1.500 e 2.000 pesetas. As aseguradoras atopaban un substituto que servise no teu lugar por entre 500 e 1.250.</p>
+      </div>
+    </div>
+    <div class="sticky-panel panel-right" data-frame="0">
+      <div class="panel-inner">
+        <p class="en">A head of cattle fetched 225 to 300 pesetas, and a typical household owned three. Buying a son out of the army meant selling the herd, and often not even that was enough.</p>
+        <p class="gl">Unha cabeza de gando valía entre 225 e 300 pesetas, e unha casa media tiña tres. Librar un fillo do exército significaba vender a cabana enteira, e moitas veces nin iso chegaba.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <div class="stat-grid reveal">
+    <div class="stat-cell">
+      <div class="stat-number">1853</div>
+      <div class="stat-label">
+        <span class="en">Emigration legalized by Royal Decree</span>
+        <span class="gl">A emigración legalízase por Real Decreto</span>
+      </div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-number">~1M</div>
+      <div class="stat-label">
+        <span class="en">Galicians who emigrated in the nineteenth and twentieth centuries</span>
+        <span class="gl">Galegos que emigraron nos séculos XIX e XX</span>
+      </div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-number">20%</div>
+      <div class="stat-label">
+        <span class="en">Of Galicia's population</span>
+        <span class="gl">Da poboación de Galiza</span>
+      </div>
+    </div>
+  </div>
+
+  <figure class="figure-bleed reveal">
+    <img loading="lazy" decoding="async" src="assets/coruna-muelle-linares-rivas.jpg" alt="Women carrying loaded baskets on their heads along a plank at the Linares Rivas quay, A Coruña">
+    <figcaption>
+      <span class="en">Muelle Linares Rivas, A Coruña. The quay most Galician emigrants left from</span>
+      <span class="gl">Peirao de Linares Rivas, A Coruña. O peirao do que partiu a maioría dos emigrantes galegos</span>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ======================================================================
+     CHAPTER II — THE CROSSING
+     ====================================================================== -->
+<section class="chapter-divider" id="the-crossing">
+  <!-- object-position pulls the crop down onto the schooner and the steamer;
+       the default centre landed on empty sky and the signal-mast rigging. -->
+  <img loading="lazy" decoding="async" class="divider-bg" style="object-position: 50% 62%" src="assets/coruna-velero.jpg" alt="" aria-hidden="true">
+  <div class="divider-content reveal">
+    <div class="chapter-num" aria-hidden="true">II</div>
+    <div class="chapter-info">
+      <p class="chapter-label"><span class="en">Chapter Two</span><span class="gl">Capítulo segundo</span></p>
+      <h2><span class="en">The Crossing</span><span class="gl">A Travesía</span></h2>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">The Pull</span><span class="gl">A Atracción</span></h3>
+
+  <p class="en reveal">The receiving countries were not identical, but they advertised the same things. Land to clear and settle. Thin populations and a hunger for labour, sharpened in Cuba and Brazil by the abolition of slavery. Governments that wanted immigrants, a policy the Argentine jurist J. B. Alberdi reduced to four words, <em>to govern is to populate</em>. Capital arriving from Europe and the United States. Economies built on exporting sugar, coffee and wheat. And, above all, the promise of movement upward. Everything, as the phrase went, was still to be made.</p>
+  <p class="gl reveal">Os países receptores non eran idénticos, pero anunciaban o mesmo. Terra por rozar e poboar. Poboacións escasas e fame de man de obra, agudizada en Cuba e no Brasil pola abolición da escravitude. Gobernos que querían inmigrantes, política que o xurista arxentino J. B. Alberdi reduciu a catro palabras, <em>gobernar é poboar</em>. Capital chegado de Europa e dos Estados Unidos. Economías construídas sobre a exportación de azucre, café e trigo. E, sobre todo, a promesa de ascenso. Todo estaba, como se dicía, aínda por facer.</p>
+
+  <p class="en reveal">Galicia answered that call harder than almost anywhere in Spain. Only the Canary Islands sent a greater share of their people abroad.</p>
+  <p class="gl reveal">Galiza respondeu a esa chamada con máis forza que case calquera outro lugar de España. Só as Illas Canarias enviaron ao estranxeiro unha porcentaxe maior da súa xente.</p>
+
+  <div class="table-wrap reveal">
+    <p class="table-title">
+      <span class="en">Annual emigration by Spanish province, c. 1889</span>
+      <span class="gl">Emigración anual por provincia española, c. 1889</span>
+    </p>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><span class="en">Province</span><span class="gl">Provincia</span></th>
+            <th class="num"><span class="en">Emigrants per 10,000 inhabitants</span><span class="gl">Emigrantes por 10.000 habitantes</span></th>
+            <th class="num"><span class="en">Density</span><span class="gl">Densidade</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Canarias</td><td class="num">140</td><td class="num">40</td></tr>
+          <tr class="emphasis"><td><span class="en">Pontevedra (Galicia)</span><span class="gl">Pontevedra (Galiza)</span></td><td class="num">122</td><td class="num">102</td></tr>
+          <tr class="emphasis"><td><span class="en">A Coruña (Galicia)</span><span class="gl">A Coruña (Galiza)</span></td><td class="num">110</td><td class="num">77</td></tr>
+          <tr class="emphasis"><td><span class="en">Ourense (Galicia)</span><span class="gl">Ourense (Galiza)</span></td><td class="num">77</td><td class="num">58</td></tr>
+          <tr class="emphasis"><td><span class="en">Lugo (Galicia)</span><span class="gl">Lugo (Galiza)</span></td><td class="num">47</td><td class="num">44</td></tr>
+          <tr><td><span class="en">Biscay</span><span class="gl">Biscaia</span></td><td class="num">21</td><td class="num">106</td></tr>
+          <tr><td><span class="en">Balearic Islands</span><span class="gl">Illas Baleares</span></td><td class="num">16</td><td class="num">62</td></tr>
+          <tr><td><span class="en">Gipuzkoa</span><span class="gl">Guipúscoa</span></td><td class="num">10</td><td class="num">91</td></tr>
+          <tr><td>Madrid</td><td class="num">10</td><td class="num">85</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-source">
+      <span class="en">All four Galician provinces sit above every non-island province listed. Source: A. Eiras Roel, &ldquo;Sobre las motivaciones de la emigración gallega a América y otros aspectos: un enfoque comparativo&rdquo;, <em>R.C.G. 5º Centenario</em>, no. 2, 1989. Reduced sample.</span>
+      <span class="gl">As catro provincias galegas están por riba de todas as provincias peninsulares listadas. Fonte: A. Eiras Roel, &laquo;Sobre las motivaciones de la emigración gallega a América y otros aspectos: un enfoque comparativo&raquo;, <em>R.C.G. 5º Centenario</em>, n.º 2, 1989. Mostraxe reducida.</span>
+    </p>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">The Journey</span><span class="gl">A Viaxe</span></h3>
+
+  <p class="en reveal">Passage was arranged by a network of local operators known as <em>ganchos</em> or <em>garroteiros</em>, hooks and garrotters. They worked with shipping companies and overseas contractors, and they were paid per body delivered. Their recruiting patter promised a country where nothing failed and no one was turned away.</p>
+  <p class="gl reveal">A pasaxe organizábaa unha rede de axentes locais coñecidos como <em>ganchos</em> ou <em>garroteiros</em>. Traballaban con navieiras e con contratistas de ultramar, e cobraban por cada persoa entregada. O seu discurso de recrutamento prometía un país onde nada fallaba e a ninguén se lle pechaba a porta.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/steam_advert.jpg" alt="Printed advertisement for a steamship service to Cuba and Mexico">
+    <figcaption>
+      <span class="en">Steamship advertisement for the Cuba and Mexico run</span>
+      <span class="gl">Anuncio de vapores para a liña de Cuba e México</span>
+    </figcaption>
+  </figure>
+
+  <p class="en reveal">Under sail, the crossing to Havana took more than forty-five days. Steam cut it to nine. With steam came bigger ships, better conditions, and foreign transatlantic companies that displaced Galician shipowners from their own emigrant trade entirely.</p>
+  <p class="gl reveal">A vela, a travesía á Habana levaba máis de corenta e cinco días. O vapor reduciuna a nove. Con el chegaron barcos maiores, mellores condicións e compañías transatlánticas estranxeiras que desprazaron por completo os armadores galegos do seu propio tráfico de emigrantes.</p>
+
+  <div class="table-wrap reveal">
+    <p class="table-title">
+      <span class="en">Duration of the voyage to Havana, by decade (days)</span>
+      <span class="gl">Duración da viaxe á Habana, por década (días)</span>
+    </p>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><span class="en">Decade</span><span class="gl">Década</span></th>
+            <th class="num"><span class="en">Sailing ships</span><span class="gl">Veleiros</span></th>
+            <th class="num"><span class="en">Steamships</span><span class="gl">Vapores</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1850&ndash;59</td><td class="num">45.6</td><td class="num td-null">&mdash;</td></tr>
+          <tr><td>1860&ndash;69</td><td class="num">44.4</td><td class="num">29.0</td></tr>
+          <tr><td>1870&ndash;79</td><td class="num">42.0</td><td class="num">18.3</td></tr>
+          <tr><td>1880&ndash;89</td><td class="num td-null">&mdash;</td><td class="num">18.0</td></tr>
+          <tr><td>1890&ndash;99</td><td class="num td-null">&mdash;</td><td class="num">17.0</td></tr>
+          <tr><td>1900&ndash;09</td><td class="num td-null">&mdash;</td><td class="num">15.7</td></tr>
+          <tr><td>1910&ndash;19</td><td class="num td-null">&mdash;</td><td class="num">10.0</td></tr>
+          <tr class="emphasis"><td>1920&ndash;29</td><td class="num td-null">&mdash;</td><td class="num">9.0</td></tr>
+          <tr class="emphasis"><td>1930&ndash;39</td><td class="num td-null">&mdash;</td><td class="num">9.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-source">
+      <span class="en">Source: A. Vázquez González, <em>Emigración gallega a América</em>.</span>
+      <span class="gl">Fonte: A. Vázquez González, <em>Emigración gallega a América</em>.</span>
+    </p>
+  </div>
+
+  <div class="reveal">
+    <div class="gallery gallery-wide">
+      <img loading="lazy" decoding="async" src="assets/marques.jpg" alt="Postcard of the liner Marqués de Comillas dressed with signal flags">
+      <img loading="lazy" decoding="async" src="assets/valbanera.jpg" alt="Línea Pinillos advertising card for the steamship Valbanera">
+      <img loading="lazy" decoding="async" src="assets/s2-port.jpg" alt="The steamer Tenerife alongside the Cruxeiras quay at Ferrol">
+    </div>
+    <p class="caption">
+      <span class="en">first: the <em>Marqués de Comillas</em>. second: Línea Pinillos advertises the <em>Valbanera</em> to Cuba. She went down off Florida in 1919 with almost 500 emigrants aboard. third: the <em>Tenerife</em> at Ferrol</span>
+      <span class="gl">primeira: o <em>Marqués de Comillas</em>. segunda: a Línea Pinillos anuncia o <em>Valbanera</em> cara a Cuba. Afundiuse fronte a Florida en 1919 con case 500 emigrantes a bordo. terceira: o <em>Tenerife</em> en Ferrol</span>
+    </p>
+  </div>
+
+  <p class="en reveal">Technology got cheaper; the ticket did not. Prices climbed steeply after the turn of the century, and climbed hardest in the years when most people wanted to go. By 1922 a passage from Galicia cost more than four times what it had in 1880.</p>
+  <p class="gl reveal">A tecnoloxía abaratouse; o billete non. Os prezos subiron con forza a partir do cambio de século, e subiron máis nos anos en que máis xente quería marchar. En 1922 unha pasaxe desde Galiza custaba máis de catro veces o que custaba en 1880.</p>
+
+  <div class="chart-wrap reveal">
+    <p class="table-title">
+      <span class="en">Price of passage to Havana, in pesetas</span>
+      <span class="gl">Prezo da pasaxe á Habana, en pesetas</span>
+    </p>
+    <div class="chart-legend">
+      <div class="legend-item-chart">
+        <span class="legend-swatch-chart canarias"></span>
+        <span class="en">From Canarias</span><span class="gl">Desde Canarias</span>
+      </div>
+      <div class="legend-item-chart">
+        <span class="legend-swatch-chart galiza"></span>
+        <span class="en">From Galicia</span><span class="gl">Desde Galiza</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <canvas id="passageChart"></canvas>
+      <div class="chart-tooltip" id="passageTooltip"></div>
+    </div>
+    <p class="table-source">
+      <span class="en">Hover a bar for the exact figure. Source: A. Vázquez González, <em>Coordenadas de la emigración gallega a América, 1850&ndash;1930</em>.</span>
+      <span class="gl">Pasa o rato por unha barra para ver a cifra exacta. Fonte: A. Vázquez González, <em>Coordenadas de la emigración gallega a América, 1850&ndash;1930</em>.</span>
+    </p>
+  </div>
+</section>
+
+<div class="pull-quote reveal">
+  <blockquote>
+    <span class="en">&ldquo;In America there is no old whore who goes without, no false penny that doesn't pass.&rdquo;</span>
+    <span class="gl">&laquo;En América non hai puta vella que quede sen home nin cadela falsa que non corra.&raquo;</span>
+  </blockquote>
+  <cite>
+    <span class="en">&mdash; Recruiting slogan of the <em>ganchos</em></span>
+    <span class="gl">&mdash; Slogan de recrutamento dos <em>ganchos</em></span>
+  </cite>
+</div>
+
+<section class="prose">
+  <p class="en reveal">Arrival had its own architecture. Immigrants landing at Havana were held at Triscornia, the quarantine and processing station across the bay, until a relative, a contractor or a mutual-aid society claimed them.</p>
+  <p class="gl reveal">A chegada tiña a súa propia arquitectura. Os inmigrantes que desembarcaban na Habana quedaban retidos en Triscornia, a estación de corentena e tramitación do outro lado da baía, ata que un familiar, un contratista ou unha sociedade de socorros mutuos os reclamase.</p>
+
+  <figure class="figure-bleed reveal">
+    <img loading="lazy" decoding="async" src="assets/s4-triscornia.jpg" alt="The Triscornia immigration station outside Havana, rows of low barrack buildings">
+    <figcaption>
+      <span class="en">The Triscornia immigration station, across the bay from Havana</span>
+      <span class="gl">A estación de inmigración de Triscornia, fronte á Habana</span>
+    </figcaption>
+  </figure>
+
+  <div class="reveal">
+    <div class="gallery gallery-wide">
+      <img loading="lazy" decoding="async" src="assets/emigre_1.jpg" alt="Galician tobacco workers in Havana, early twentieth century">
+      <img loading="lazy" decoding="async" src="assets/emigre_2.jpg" alt="Galician shop workers in Havana, early twentieth century">
+      <img loading="lazy" decoding="async" src="assets/emigre_3.jpg" alt="Galician sailors, early twentieth century">
+    </div>
+    <p class="caption">
+      <span class="en">Galician emigrants in Havana: tobacco workers, shop workers, sailors</span>
+      <span class="gl">Emigrantes galegos na Habana: traballadores do tabaco, dependentes, mariñeiros</span>
+    </p>
+  </div>
+</section>
+
+<!-- ======================================================================
+     CHAPTER III — GALICIA & CUBA
+     ====================================================================== -->
+<section class="chapter-divider" id="galicia-cuba">
+  <!-- This plate holds two stacked photographs. The default centre cropped the
+       black separator between them; 77% lands on the lower one, the crowd on
+       the A Coruña waterfront. -->
+  <img loading="lazy" decoding="async" class="divider-bg" style="object-position: 50% 77%" src="assets/coruna-quay.jpg" alt="" aria-hidden="true">
+  <div class="divider-content reveal">
+    <div class="chapter-num" aria-hidden="true">III</div>
+    <div class="chapter-info">
+      <p class="chapter-label"><span class="en">Chapter Three</span><span class="gl">Capítulo terceiro</span></p>
+      <h2><span class="en">Galicia &amp; Cuba</span><span class="gl">Galiza e Cuba</span></h2>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">The Colonial Era</span><span class="gl">A Época Colonial</span></h3>
+
+  <p class="en reveal">Galicians were a small presence in the early Americas. Between 1493 and 1600 they made up only a slim fraction of Spanish emigrants, far behind Andalusia and Extremadura. What changed Galicia's position was not conquest but post.</p>
+  <p class="gl reveal">Os galegos foron unha presenza pequena na América temperá. Entre 1493 e 1600 supuxeron apenas unha fracción dos emigrantes españois, moi por detrás de Andalucía e Estremadura. O que mudou a posición de Galiza non foi a conquista, senón o correo.</p>
+
+  <p class="en reveal">In 1764 the crown established the <em>Correos Marítimos</em>, a maritime mail service running from A Coruña to Havana and later extended to Buenos Aires. It was designed to carry letters. It carried passengers and cargo too, and in doing so it made A Coruña a standing Atlantic link between Galicia, Cuba and the Río de la Plata.</p>
+  <p class="gl reveal">En 1764 a coroa estableceu os <em>Correos Marítimos</em>, un servizo de correo marítimo que ía da Coruña á Habana e que despois se estendeu a Buenos Aires. Fora deseñado para levar cartas. Levaba tamén pasaxeiros e mercadorías, e ao facelo converteu A Coruña nunha ligazón atlántica permanente entre Galiza, Cuba e o Río da Prata.</p>
+
+  <p class="en reveal">Free trade from 1778 turned the link into a route. Sugar and tobacco came from Havana; silver, hides and tallow from Buenos Aires; textiles, iron, flour and building materials went out from A Coruña.</p>
+  <p class="gl reveal">O libre comercio a partir de 1778 converteu a ligazón nunha ruta. De Habana viñan azucre e tabaco; de Buenos Aires, prata, coiros e sebo; da Coruña saían téxtiles, ferro, fariña e materiais de construción.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/fabrica_tobaco.jpg" alt="The tobacco factory at A Coruña, a long neoclassical industrial building">
+    <figcaption>
+      <span class="en">Fábrica de Tabacos, A Coruña. Cuban leaf, Galician hands</span>
+      <span class="gl">Fábrica de Tabacos, A Coruña. Folla cubana, mans galegas</span>
+    </figcaption>
+  </figure>
+
+  <p class="en reveal">War and colonial upheaval broke that commerce, and many Galician merchant houses could not adapt. Some turned to the exceptional and violent forms of Atlantic profit that remained open: privateering, contraband, and the trafficking of enslaved and indentured people.</p>
+  <p class="gl reveal">A guerra e as convulsións coloniais crebaron ese comercio, e moitas casas mercantís galegas non souberon adaptarse. Algunhas volvéronse cara ás formas excepcionais e violentas de lucro atlántico que seguían abertas: o corso, o contrabando e o tráfico de persoas escravizadas e de traballadores baixo contrato.</p>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">Commerce &amp; Slavery</span><span class="gl">Comercio e Escravitude</span></h3>
+
+  <p class="en reveal">The profits were extraordinary, and they drew in Galician <em>fidalgos</em> and merchants who were already in the Atlantic trade. This is the part of the story that the emigrant's own memory tends not to carry. Before Galicia sent its poor to Cuba, some of its wealthy sent ships to Africa.</p>
+  <p class="gl reveal">Os beneficios eran extraordinarios, e atraeron <em>fidalgos</em> e comerciantes galegos que xa estaban no tráfico atlántico. Esta é a parte da historia que a memoria do emigrante adoita non levar consigo. Antes de que Galiza enviase os seus pobres a Cuba, algúns dos seus ricos enviaron barcos a África.</p>
+
+  <div class="chart-wrap reveal">
+    <p class="table-title">
+      <span class="en">Galician slaving voyages, 1816&ndash;1820</span>
+      <span class="gl">Expedicións escravistas galegas, 1816&ndash;1820</span>
+    </p>
+    <div class="chart-legend">
+      <div class="legend-item-chart">
+        <span class="legend-swatch-chart canarias"></span>
+        <span class="en">Tonnage</span><span class="gl">Toneladas</span>
+      </div>
+      <div class="legend-item-chart">
+        <span class="legend-swatch-chart galiza"></span>
+        <span class="en">People enslaved</span><span class="gl">Persoas escravizadas</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <canvas id="slaveTradeChart"></canvas>
+      <div class="chart-tooltip" id="slaveTradeTooltip"></div>
+    </div>
+    <p class="table-source">
+      <span class="en">Source: L. Alonso Álvarez, <em>Comercio exterior e atraso económico</em>. Figures rounded to the nearest ten.</span>
+      <span class="gl">Fonte: L. Alonso Álvarez, <em>Comercio exterior e atraso económico</em>. Cifras redondeadas á decena máis próxima.</span>
+    </p>
+  </div>
+
+  <p class="en reveal">As abolitionist campaigns gathered force the great powers began to prohibit the trade, and the Congress of Vienna attached abolition of the slave trade to its declaration of freedom of navigation in 1815. The traffic did not stop. It went underground, and clandestinity made it expensive. Transport, distribution and bribes all had to be paid for, which raised the price of an enslaved person, which raised the price of sugar. France and Germany responded by substituting beet sugar from their own plantations, and Cuban exports suffered for it.</p>
+  <p class="gl reveal">A medida que as campañas abolicionistas gañaron forza, as grandes potencias comezaron a prohibir o tráfico, e o Congreso de Viena uniu a abolición da trata á súa declaración de liberdade de navegación en 1815. O tráfico non parou. Pasou á clandestinidade, e a clandestinidade encareceuno. Había que pagar transporte, distribución e subornos, o que subía o prezo da persoa escravizada, que á súa vez subía o prezo do azucre. Francia e Alemaña responderon substituíndoo polo azucre de remolacha das súas propias plantacións, e as exportacións cubanas resentíronse.</p>
+
+  <div class="chart-wrap reveal">
+    <p class="table-title">
+      <span class="en">Enslaved people landed in Cuba, 1821&ndash;1852</span>
+      <span class="gl">Persoas escravizadas desembarcadas en Cuba, 1821&ndash;1852</span>
+    </p>
+    <div class="chart-legend">
+      <div class="legend-item-chart">
+        <span class="legend-swatch-chart galiza"></span>
+        <span class="en">Galician companies</span><span class="gl">Compañías galegas</span>
+      </div>
+      <div class="legend-item-chart">
+        <span class="legend-swatch-chart canarias"></span>
+        <span class="en">Other Spanish companies</span><span class="gl">Outras compañías españolas</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <canvas id="introChart"></canvas>
+      <div class="chart-tooltip" id="introTooltip"></div>
+    </div>
+    <p class="table-source">
+      <span class="en">Hover a point for the exact figure. Source: L. Alonso Álvarez, as reproduced in Fraga Rodríguez. Figures approximate, rounded to the nearest thousand.</span>
+      <span class="gl">Pasa o rato por un punto para ver a cifra exacta. Fonte: L. Alonso Álvarez, reproducido en Fraga Rodríguez. Cifras aproximadas, redondeadas ao milleiro.</span>
+    </p>
+  </div>
+
+  <p class="en reveal">Two pressures followed from this: the independence movements, and the gradual replacement of enslaved labour with wage labour drawn from mass emigration. From the middle of the century, Galicia began exporting indentured workers of its own.</p>
+  <p class="gl reveal">Dúas presións seguiron a isto: os movementos independentistas e a substitución gradual do traballo escravo por traballo asalariado procedente da emigración masiva. Desde mediados de século, Galiza comezou a exportar os seus propios traballadores baixo contrato.</p>
+</section>
+
+<section class="prose">
+  <p class="en reveal">The most notorious scheme was run by Urbano Feijoo de Sotomayor, an Ourense businessman with substantial Cuban interests: several sugar mills, a shareholding in the Compañía Transatlántica Española, and influence in both Havana and Madrid. To move Galician labour to Cuba he founded a <em>Compañía Patriótica Mercantil</em> and secured an exclusive privilege to operate it for fifteen years.</p>
+  <p class="gl reveal">O plan máis célebre dirixiuno Urbano Feijoo de Sotomayor, empresario ourensán con intereses considerables en Cuba: varios enxeños azucreiros, participación na Compañía Transatlántica Española e influencia tanto na Habana como en Madrid. Para levar man de obra galega a Cuba fundou unha <em>Compañía Patriótica Mercantil</em> e obtivo o privilexio exclusivo de explotala durante quince anos.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/feijoo.jpg" alt="Lithographic portrait of Urbano Feijoo de Sotomayor, with his signature beneath">
+    <figcaption>
+      <span class="en">Urbano Feijoo de Sotomayor, whose &ldquo;patriotic&rdquo; company carried Galician labour to Cuba</span>
+      <span class="gl">Urbano Feijoo de Sotomayor, cuxa compañía &laquo;patriótica&raquo; levou man de obra galega a Cuba</span>
+    </figcaption>
+  </figure>
+
+  <p class="en reveal">The contracts were written to look generous. Their own language gives the scheme away. The worker acknowledges that his wage exceeds what free day-labourers and enslaved people on the island earn, and accepts that the difference is offset by unnamed advantages his employer will provide.</p>
+  <p class="gl reveal">Os contratos estaban redactados para parecer xenerosos. A súa propia linguaxe delátaos. O traballador recoñece que o seu salario supera o que gañan os xornaleiros libres e as persoas escravizadas da illa, e acepta que a diferenza queda compensada por vantaxes sen nomear que o seu patrón lle proporcionará.</p>
+
+  <blockquote class="inline-quote reveal">
+    <p class="en">&ldquo;I&hellip; agree to the stipulated salary, even though I know and am aware that it is much greater than what free day labourers and the enslaved people of the island of Cuba earn; because I consider this difference compensated by other advantages that my employer will provide me.&rdquo;</p>
+    <p class="gl">&laquo;Eu&hellip; acepto o salario estipulado, aínda que sei e son consciente de que é moi superior ao que gañan os xornaleiros libres e as persoas escravizadas da illa de Cuba; porque considero esa diferenza compensada por outras vantaxes que o meu patrón me proporcionará.&raquo;</p>
+    <p class="quote-attr">
+      <span class="en">&mdash;Contract clause, Compañía Patriótica Mercantil</span>
+      <span class="gl">&mdash;Cláusula contractual, Compañía Patriótica Mercantil</span>
+    </p>
+  </blockquote>
+
+  <p class="en reveal">What the advantages amounted to was work on railway construction, coffee plantations and sugar mills under conditions that killed. Men died of sanitary, hygienic and dietary neglect; others fled and were hunted as <em>cimarróns</em>, the word used for people who escaped slavery. When the scale of it became public, the denunciations reached the Spanish parliament, a commission was appointed, and it ended in the moral condemnation of Feijoo and a decree freeing the Galician workers, helped along, it should be said, by Cuban landowners who had their own interest in replacing them with indentured Chinese labour.</p>
+  <p class="gl reveal">As vantaxes reducíanse a traballar na construción de ferrocarrís, en cafetais e en enxeños azucreiros en condicións que mataban. Houbo homes que morreron por abandono sanitario, hixiénico e alimentario; outros fuxiron e foron perseguidos como <em>cimarróns</em>, a palabra que se usaba para quen escapaba da escravitude. Cando se soubo a magnitude do caso, as denuncias chegaron ao parlamento español, nomeouse unha comisión, e todo rematou coa condena moral de Feijoo e cun decreto que liberaba os traballadores galegos, axudado, hai que dicilo, polos propietarios cubanos que tiñan o seu propio interese en substituílos por man de obra chinesa contratada.</p>
+
+  <div class="reveal">
+    <div class="gallery gallery-wide">
+      <img loading="lazy" decoding="async" src="assets/s4-2.jpg" alt="Galician labourers in the Cuban countryside, late nineteenth century">
+      <img loading="lazy" decoding="async" src="assets/cuba-bohio.jpg" alt="A family outside a thatched bohío in rural Cuba">
+    </div>
+    <p class="caption">
+      <span class="en">Rural Cuba, late nineteenth century</span>
+      <span class="gl">Cuba rural, finais do século XIX</span>
+    </p>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">The Modern Era</span><span class="gl">A Época Contemporánea</span></h3>
+
+  <p class="en reveal">Emigration paused during the Ten Years' War, Cuba's first sustained war of independence, and resumed as Spain wound down slavery on the island. The <em>Ley de Patronato</em> of 1880 began the process, and abolition was completed in 1886.</p>
+  <p class="gl reveal">A emigración detívose durante a Guerra dos Dez Anos, a primeira guerra de independencia sostida de Cuba, e retomouse a medida que España desmantelaba a escravitude na illa. A <em>Lei de Patronato</em> de 1880 iniciou o proceso e a abolición completouse en 1886.</p>
+
+  <p class="en reveal">Independence, when it came, did not slow the traffic. It accelerated it. The war of 1898, the United States military occupation of 1898&ndash;1902, and the founding of the Cuban Republic in 1902 together confirmed Havana as the principal port of entry to the Americas, and Galician arrivals reached their highest levels after it.</p>
+  <p class="gl reveal">A independencia, cando chegou, non freou o tráfico. Acelerouno. A guerra de 1898, a ocupación militar estadounidense de 1898&ndash;1902 e a fundación da República de Cuba en 1902 confirmaron xuntas a Habana como principal porto de entrada ás Américas, e as chegadas galegas acadaron os seus niveis máis altos despois diso.</p>
+
+  <p class="en reveal">The Treaty of Paris of 1898, signed for Spain by the Galician Eugenio Montero Ríos, let Spanish residents on the island keep their nationality, property and estates. For Galicians already in Cuba that meant dual protection at exactly the moment the island was being remade.</p>
+  <p class="gl reveal">O Tratado de París de 1898, asinado por España polo galego Eugenio Montero Ríos, permitiu aos residentes españois na illa conservar a súa nacionalidade, as súas propiedades e o seu patrimonio. Para os galegos xa establecidos en Cuba iso significou dupla protección xusto no momento en que a illa se estaba a refacer.</p>
+
+  <p class="en reveal">By 1900 Galicians were the largest regional group among Spanish nationals in Cuba, 19,088 people, 28.6 per cent of all Spaniards on the island, ahead of Asturias and the Canaries. They were also the most heavily male and the most heavily unmarried of any group in the table, the signature of a migration of young men sent out to earn.</p>
+  <p class="gl reveal">En 1900 os galegos eran o maior grupo rexional entre os nacionais españois en Cuba, 19.088 persoas, o 28,6 % de todos os españois da illa, por diante de Asturias e das Canarias. Eran tamén o grupo máis masculinizado e máis solteiro de toda a táboa, a sinatura dunha migración de homes novos enviados a gañar.</p>
+
+  <div class="table-wrap reveal">
+    <p class="table-title">
+      <span class="en">Origin of Spanish nationals resident in Cuba, 1900</span>
+      <span class="gl">Orixe dos nacionais españois residentes en Cuba, 1900</span>
+    </p>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><span class="en">Region</span><span class="gl">Rexión</span></th>
+            <th class="num"><span class="en">Total</span><span class="gl">Total</span></th>
+            <th class="num">%</th>
+            <th class="num"><span class="en">Men %</span><span class="gl">Homes %</span></th>
+            <th class="num"><span class="en">Illiterate %</span><span class="gl">Analfabetos %</span></th>
+            <th class="num"><span class="en">Single %</span><span class="gl">Solteiros %</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="emphasis">
+            <td><span class="en">Galicia</span><span class="gl">Galiza</span></td>
+            <td class="num">19,088</td><td class="num">28.56</td><td class="num">98.22</td><td class="num">23</td><td class="num">71</td>
+          </tr>
+          <tr><td>Asturias</td><td class="num">15,853</td><td class="num">23.72</td><td class="num">98.22</td><td class="num">4</td><td class="num">68</td></tr>
+          <tr><td><span class="en">Canary Islands</span><span class="gl">Illas Canarias</span></td><td class="num">10,509</td><td class="num">15.72</td><td class="num">95.42</td><td class="num">63</td><td class="num">54</td></tr>
+          <tr><td><span class="en">Castile</span><span class="gl">Castela</span></td><td class="num">6,351</td><td class="num">9.43</td><td class="num">95.63</td><td class="num">9.5</td><td class="num">62</td></tr>
+          <tr><td><span class="en">Catalonia</span><span class="gl">Cataluña</span></td><td class="num">3,563</td><td class="num">5.33</td><td class="num">97.60</td><td class="num">11</td><td class="num">59</td></tr>
+          <tr><td><span class="en">Andalusia</span><span class="gl">Andalucía</span></td><td class="num">3,185</td><td class="num">4.76</td><td class="num">91.14</td><td class="num">30</td><td class="num">55</td></tr>
+          <tr><td><span class="en">León</span><span class="gl">León</span></td><td class="num">2,225</td><td class="num">3.57</td><td class="num">97.20</td><td class="num">14</td><td class="num">66</td></tr>
+          <tr><td><span class="en">Basque Country</span><span class="gl">País Vasco</span></td><td class="num">1,760</td><td class="num">2.63</td><td class="num">96.53</td><td class="num">8</td><td class="num">60</td></tr>
+          <tr><td><span class="en">Valencia</span><span class="gl">Valencia</span></td><td class="num">1,047</td><td class="num">1.56</td><td class="num">97.51</td><td class="num">3</td><td class="num">60</td></tr>
+          <tr><td><span class="en">Balearic Islands</span><span class="gl">Illas Baleares</span></td><td class="num">869</td><td class="num">1.32</td><td class="num">98.41</td><td class="num">35</td><td class="num">49</td></tr>
+          <tr><td><span class="en">Aragon</span><span class="gl">Aragón</span></td><td class="num">780</td><td class="num">1.16</td><td class="num">95.89</td><td class="num">25</td><td class="num">62</td></tr>
+          <tr><td><span class="en">Navarre</span><span class="gl">Navarra</span></td><td class="num">754</td><td class="num">1.12</td><td class="num">94.42</td><td class="num">17</td><td class="num">70</td></tr>
+          <tr><td>Murcia</td><td class="num">419</td><td class="num">0.62</td><td class="num">97.20</td><td class="num">31</td><td class="num">61</td></tr>
+          <tr><td>Extremadura</td><td class="num">384</td><td class="num">0.50</td><td class="num">98.43</td><td class="num">22</td><td class="num">59</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-source">
+      <span class="en">Percentages are of Spanish nationals in Cuba, not of Cuba's population. Counts cover only those who retained Spanish citizenship, so Cubans of Galician descent are not included. Source: Fe Iglesias, &ldquo;Características de la inmigración española en Cuba, 1904&ndash;1930&rdquo;.</span>
+      <span class="gl">As porcentaxes son sobre os nacionais españois en Cuba, non sobre a poboación de Cuba. As cifras recollen só quen conservou a cidadanía española, polo que non inclúen os cubanos de ascendencia galega. Fonte: Fe Iglesias, &laquo;Características de la inmigración española en Cuba, 1904&ndash;1930&raquo;.</span>
+    </p>
+  </div>
+
+  <p class="en reveal">Reconstruction and heavy American investment carried a dependent, neocolonial boom from 1900 to 1920. Then sugar fell from twenty-three cents a pound in 1920 to three cents in 1921. Wages fell with it, unemployment followed, and in 1933 the government began forcibly repatriating foreigners without work or means. That same year the <em>Ley de Nacionalización del Trabajo</em> obliged every company to reserve at least half its jobs for Cuban workers. For a community built on shop counters and sugar mills, it was the end of an era.</p>
+  <p class="gl reveal">A reconstrución e o forte investimento estadounidense sostiveron un auxe dependente e neocolonial entre 1900 e 1920. Despois o azucre caeu de vinte e tres centavos a libra en 1920 a tres en 1921. Os salarios caeron con el, chegou o desemprego, e en 1933 o goberno comezou a repatriar á forza os estranxeiros sen traballo nin recursos. Ese mesmo ano a <em>Lei de Nacionalización do Traballo</em> obrigou todas as empresas a reservar polo menos a metade dos seus postos para traballadores cubanos. Para unha comunidade construída sobre mostradores e enxeños, foi a fin dunha época.</p>
+</section>
+
+<!-- ======================================================================
+     CHAPTER IV — LIFE IN CUBA
+     ====================================================================== -->
+<section class="chapter-divider" id="life-in-cuba">
+  <img loading="lazy" decoding="async" class="divider-bg" src="assets/eco-de-galicia-1901.jpg" alt="" aria-hidden="true">
+  <div class="divider-content reveal">
+    <div class="chapter-num" aria-hidden="true">IV</div>
+    <div class="chapter-info">
+      <p class="chapter-label"><span class="en">Chapter Four</span><span class="gl">Capítulo cuarto</span></p>
+      <h2><span class="en">Life in Cuba</span><span class="gl">A Vida en Cuba</span></h2>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">A Nation Built in Exile</span><span class="gl">Unha Nación Construída no Exilio</span></h3>
+
+  <p class="en reveal">Galicia's cultural institutions were not, for the most part, founded in Galicia. They were founded in Havana, by emigrants, and sent home.</p>
+  <p class="gl reveal">As institucións culturais de Galiza non se fundaron, na súa maioría, en Galiza. Fundáronse na Habana, por emigrantes, e enviáronse á casa.</p>
+
+  <p class="en reveal">The Galician press in Cuba ran to seventy-one publications, most of them bilingual. <em>El Eco de Galicia</em>, founded on 8 March 1878, was the dean of the Galician press anywhere in the Americas. <em>A Gaita Gallega</em>, seven years later, was the first newspaper written entirely in Galician published anywhere in the world.</p>
+  <p class="gl reveal">A prensa galega en Cuba chegou a setenta e unha cabeceiras, a maioría bilingües. <em>El Eco de Galicia</em>, fundado o 8 de marzo de 1878, foi o decano da prensa galega en toda América. <em>A Gaita Gallega</em>, sete anos despois, foi o primeiro xornal escrito integramente en galego publicado en calquera lugar do mundo.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/eco-de-galicia-1901.jpg" alt="Front page of El Eco de Galicia, Havana, 8 June 1901, with an engraved masthead showing Santiago de Compostela">
+    <figcaption>
+      <span class="en"><em>El Eco de Galicia</em>, Havana, 8 June 1901. Year XXVI, number 979</span>
+      <span class="gl"><em>El Eco de Galicia</em>, Habana, 8 de xuño de 1901. Ano XXVI, número 979</span>
+    </figcaption>
+  </figure>
+
+  <p class="en reveal">In June 1905 Manuel Curros Enríquez and Xosé Fontenla Leal, a poet and a typesetter, both living in Havana, constituted the <em>Asociación Iniciadora y Protectora de la Academia Gallega</em>. Within three months the Academy itself was established in A Coruña; it was reconstituted as the Real Academia Galega the following year, with Manuel Murguía as its first president. The association went on funding it from Cuba for decades, with branches in Cienfuegos, Santa Clara, Guantánamo and Bayamo.</p>
+  <p class="gl reveal">En xuño de 1905 Manuel Curros Enríquez e Xosé Fontenla Leal, un poeta e un tipógrafo, ambos residentes na Habana, constituíron a <em>Asociación Iniciadora y Protectora de la Academia Gallega</em>. En tres meses a Academia quedaba establecida na Coruña; reconstituíuse como Real Academia Galega ao ano seguinte, con Manuel Murguía como primeiro presidente. A asociación seguiu financiándoa desde Cuba durante décadas, con delegacións en Cienfuegos, Santa Clara, Guantánamo e Bayamo.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/curros.jpg" alt="Portrait photograph of the poet Manuel Curros Enríquez as a young man">
+    <figcaption>
+      <span class="en">Manuel Curros Enríquez, who spent his last years in Havana and is buried in A Coruña</span>
+      <span class="gl">Manuel Curros Enríquez, que pasou os seus últimos anos na Habana e está enterrado na Coruña</span>
+    </figcaption>
+  </figure>
+</section>
+
+<div class="pull-quote reveal">
+  <blockquote>
+    <span class="en">&ldquo;I will never forget that it was you who decided my literary vocation and my marriage to the mother tongue.&rdquo;</span>
+    <span class="gl">&laquo;Nunca esquecerei que foches ti quen decidiu a miña vocación literaria e o meu casamento coa lingua nai.&raquo;</span>
+  </blockquote>
+  <cite>
+    <span class="en">&mdash; Ramón Cabanillas, on Fontenla Leal</span>
+    <span class="gl">&mdash; Ramón Cabanillas, sobre Fontenla Leal</span>
+  </cite>
+</div>
+
+<section class="prose">
+  <p class="en reveal">On 20 December 1907 the Galician anthem, <em>Os Pinos</em>, was performed in public for the first time. Not in Santiago, not in A Coruña, but at the Teatro Tacón in Havana, by the city's Municipal Band under Guillermo Tomás, at Fontenla Leal's initiative. A Coruña acknowledged the debt seventy-five years later with a plaque on the theatre wall.</p>
+  <p class="gl reveal">O 20 de decembro de 1907 o himno galego, <em>Os Pinos</em>, interpretouse en público por primeira vez. Non en Santiago, non na Coruña, senón no Teatro Tacón da Habana, pola Banda Municipal da cidade dirixida por Guillermo Tomás, por iniciativa de Fontenla Leal. A Coruña recoñeceu a débeda setenta e cinco anos despois cunha placa no muro do teatro.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/s5-anthem.jpg" alt="Bronze plaque commemorating the first performance of the Galician anthem at the theatre in Havana on 20 December 1907">
+    <figcaption>
+      <span class="en">The commemorative plaque reads, &ldquo;in this theatre&hellip; the Galician national anthem was performed for the first time, 20 December 1907&rdquo;</span>
+      <span class="gl">A placa conmemorativa di, &laquo;neste teatro&hellip; interpretouse por vez primeira o himno nacional galego, 20 de decembro de 1907&raquo;</span>
+    </figcaption>
+  </figure>
+
+  <p class="en reveal">Music travelled with the institutions. The composer and choirmaster Xosé Castro González, known as Chané, spent much of his working life in Havana and set Galician verse to music there, building the choral repertoire that emigrant societies sang.</p>
+  <p class="gl reveal">A música viaxou coas institucións. O compositor e director de coros Xosé Castro González, coñecido como Chané, pasou boa parte da súa vida activa na Habana e alí puxo música a versos galegos, construíndo o repertorio coral que cantaban as sociedades de emigrantes.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/chane.jpg" alt="Studio portrait of the composer Xosé Castro González, Chané">
+    <figcaption>
+      <span class="en">Xosé Castro González, &ldquo;Chané&rdquo;</span>
+      <span class="gl">Xosé Castro González, &laquo;Chané&raquo;</span>
+    </figcaption>
+  </figure>
+
+  <p class="en reveal">Because the community was large, organized and solvent, it also became worth fighting over. During the Spanish Civil War the Centro Galego turned into a political battleground, with Republican and Nationalist factions competing for the allegiance and the funds of the diaspora. Castelao arrived in 1938 to argue the Republican case in person.</p>
+  <p class="gl reveal">Por ser unha comunidade grande, organizada e solvente, tamén se converteu en algo polo que pagaba a pena pelexar. Durante a Guerra Civil española o Centro Galego converteuse nun campo de batalla político, con faccións republicanas e nacionalistas disputando a lealdade e os fondos da diáspora. Castelao chegou en 1938 para defender en persoa a causa republicana.</p>
+
+  <figure class="figure-bleed reveal">
+    <img loading="lazy" decoding="async" src="assets/castelao.jpg" alt="Castelao addressing a gathering in Havana, 1938">
+    <figcaption>
+      <span class="en">Castelao in Havana, 1938</span>
+      <span class="gl">Castelao na Habana, 1938</span>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ======================================================================
+     CHAPTER V — WHAT THEY BUILT
+     ====================================================================== -->
+<section class="chapter-divider" id="what-they-built">
+  <img loading="lazy" decoding="async" class="divider-bg" src="assets/centro-gallego-postcard.jpg" alt="" aria-hidden="true">
+  <div class="divider-content reveal">
+    <div class="chapter-num" aria-hidden="true">V</div>
+    <div class="chapter-info">
+      <p class="chapter-label"><span class="en">Chapter Five</span><span class="gl">Capítulo quinto</span></p>
+      <h2><span class="en">What They Built</span><span class="gl">O Que Construíron</span></h2>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">Making a Living</span><span class="gl">Gañar a Vida</span></h3>
+
+  <p class="en reveal">By the early twentieth century Galician ownership reached into nearly every sector of the Cuban economy: copper and nickel mines, coffee plantations, charcoal, tobacco growing and manufacture, railways, ports, sugar mills.</p>
+  <p class="gl reveal">A comezos do século XX a propiedade galega chegaba a case todos os sectores da economía cubana: minas de cobre e níquel, cafetais, carbón vexetal, cultivo e manufactura do tabaco, ferrocarrís, portos, enxeños azucreiros.</p>
+
+  <p class="en reveal">But the characteristic Galician business was smaller and more urban than any of that. It was the grocery and provisions shop, the <em>bodega</em>. A population overwhelmingly rural in origin ended up behind counters in Havana, and the shop became the community's economic ladder and its social centre at once.</p>
+  <p class="gl reveal">Pero o negocio galego característico era máis pequeno e máis urbano ca todo iso. Era a tenda de comestibles, a <em>bodega</em>. Unha poboación de orixe abrumadoramente rural acabou detrás dos mostradores da Habana, e a tenda converteuse á vez na escaleira económica da comunidade e no seu centro social.</p>
+
+  <p class="en reveal">The other characteristic trade was the sea. Xosé Neira Vilas collected the testimony of these men in <em>Galegos no Golfo de México</em>, and it is one of the few places their voices survive at first hand.</p>
+  <p class="gl reveal">O outro oficio característico foi o mar. Xosé Neira Vilas recolleu o testemuño destes homes en <em>Galegos no Golfo de México</em>, e é un dos poucos lugares onde as súas voces sobreviven en primeira persoa.</p>
+
+  <div class="reveal">
+    <div class="gallery gallery-wide">
+      <img loading="lazy" decoding="async" src="assets/tabaco.png" alt="Workers rolling cigars in a Havana tobacco factory">
+      <img loading="lazy" decoding="async" src="assets/bodega.png" alt="Interior of a Galician-run grocery shop in Havana">
+      <img loading="lazy" decoding="async" src="assets/sailor1.png" alt="A Galician sailor at the wheel of a small vessel">
+    </div>
+    <p class="caption">
+      <span class="en">The three Galician trades in Cuba: tobacco, the counter, the sea</span>
+      <span class="gl">Os tres oficios galegos en Cuba: o tabaco, o mostrador, o mar</span>
+    </p>
+  </div>
+
+  <p class="en reveal">A few went much further. Antonio Villaamil owned the Flor del Puro Habano factory; Florentino Valdés ran Bien Público, Pedro Muruais La Meridiana. In banking, García Barbón and José López Rodríguez made fortunes. López Rodríguez, from Maside in Ourense and universally known as <em>el Pote</em>, came to control several banks and sugar mills, founded La Moderna Poesía, the largest bookshop in Cuba, and financed José Miguel Gómez into the presidency of the Republic in the 1908 elections. The jeweller Manuel Hierro, friend of Curros Enríquez, belongs on the same list; his granddaughter Lilia Esteban married Alejo Carpentier.</p>
+  <p class="gl reveal">Uns poucos chegaron moito máis lonxe. Antonio Villaamil era dono da fábrica Flor del Puro Habano; Florentino Valdés levaba Bien Público, e Pedro Muruais La Meridiana. Na banca, García Barbón e José López Rodríguez fixeron fortuna. López Rodríguez, de Maside en Ourense e coñecido por todos como <em>el Pote</em>, chegou a controlar varios bancos e enxeños, fundou La Moderna Poesía, a maior libraría de Cuba, e financiou a José Miguel Gómez ata a presidencia da República nas eleccións de 1908. O xoieiro Manuel Hierro, amigo de Curros Enríquez, pertence á mesma lista; a súa neta Lilia Esteban casou con Alejo Carpentier.</p>
+
+  <div class="reveal">
+    <div class="gallery portraits">
+      <img loading="lazy" decoding="async" src="assets/pote.jpg" alt="Commemorative print of José López Rodríguez with his factory, La Moderna Poesía and Librería Cervantes">
+      <img loading="lazy" decoding="async" src="assets/flor.jpg" alt="Cigar band for Flor del Puro Habano, Havana">
+    </div>
+    <p class="caption">
+      <span class="en">left: José López Rodríguez, <em>el Pote</em>, with La Moderna Poesía and the Librería Cervantes. right: a band from the Flor del Puro Habano</span>
+      <span class="gl">esquerda: José López Rodríguez, <em>el Pote</em>, con La Moderna Poesía e a Librería Cervantes. dereita: unha vitola da Flor del Puro Habano</span>
+    </p>
+  </div>
+</section>
+
+<!-- SCENE: the Centro Gallego — newspaper, then institution, then palace -->
+<section class="sticky-scene">
+  <div class="sticky-bg">
+    <div class="frames">
+      <img loading="lazy" decoding="async" class="is-active" src="assets/centro-gallego-postcard.jpg" alt="Postcard of the Centro Gallego and Teatro Nacional, Havana">
+      <img loading="lazy" decoding="async" src="assets/centro-gallego-havana.jpg" alt="Coloured postcard of the Centro Gallego, Havana">
+      <img loading="lazy" decoding="async" src="assets/s4-1.jpg" alt="The auditorium of the Teatro Nacional inside the Centro Gallego, Havana">
+    </div>
+    <p class="scene-caption">
+      <span class="en">Centro Gallego de La Habana</span>
+      <span class="gl">Centro Galego da Habana</span>
+    </p>
+  </div>
+  <div class="sticky-panels">
+    <div class="sticky-panel panel-left" data-frame="0">
+      <div class="panel-inner">
+        <p class="en">It began as an article. In October 1879, from the pages of <em>El Eco de Galicia</em>, Waldo Álvarez Insua called for a Galician institution in Havana. The founding assembly met that November, at the Teatro Tacón.</p>
+        <p class="gl">Comezou como un artigo. En outubro de 1879, desde as páxinas de <em>El Eco de Galicia</em>, Waldo Álvarez Insua chamou a crear unha institución galega na Habana. A asemblea fundacional reuniuse aquel novembro, no Teatro Tacón.</p>
+      </div>
+    </div>
+    <div class="sticky-panel panel-left" data-frame="1">
+      <div class="panel-inner">
+        <p class="en">It became a meeting place, a mutual-aid society and a health service, and then a school system, with a library and adult classes. Enrique Líster and the painter Laxeiro were among those who studied there.</p>
+        <p class="gl">Converteuse en lugar de encontro, sociedade de socorros mutuos e servizo de saúde, e despois nun sistema educativo, con biblioteca e clases para adultos. Enrique Líster e o pintor Laxeiro estiveron entre quen alí estudou.</p>
+      </div>
+    </div>
+    <div class="sticky-panel panel-left" data-frame="2">
+      <div class="panel-inner">
+        <p class="en">By 1920 it had 64,000 members and delegations across the island. It bought its own savings bank, its own sanatorium, La Benéfica, and the Teatro Tacón itself, the hall where it had been founded forty years earlier.</p>
+        <p class="gl">En 1920 tiña 64.000 socios e delegacións por toda a illa. Mercou a súa propia caixa de aforros, o seu propio sanatorio, La Benéfica, e o mesmísimo Teatro Tacón, a sala onde fora fundado corenta anos antes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <p class="en reveal">Membership was a document you carried. The card below belonged to Ángel Manuel Brea Díaz, twenty-two years old, from Mondoñedo in the province of Lugo, who reached Havana in July 1927 and joined the Centro Gallego two years later.</p>
+  <p class="gl reveal">Ser socio era un documento que se levaba enriba. O carné de abaixo pertenceu a Ánxel Manuel Brea Díaz, de vinte e dous anos, natural de Mondoñedo, provincia de Lugo, que chegou á Habana en xullo de 1927 e ingresou no Centro Galego dous anos despois.</p>
+
+  <div class="reveal">
+    <div class="gallery">
+      <img loading="lazy" decoding="async" src="assets/centro_card_outside.jpg" alt="Red and gold cover of a Centro Gallego de La Habana membership card">
+      <img loading="lazy" decoding="async" src="assets/centro_card_inside.jpg" alt="Interior of the membership card, filled in by hand with the member's name, age and birthplace">
+    </div>
+    <p class="caption">
+      <span class="en">Centro Gallego de La Habana, <em>carnet identificativo regional</em>, issued 1929</span>
+      <span class="gl">Centro Galego da Habana, <em>carné identificativo rexional</em>, expedido en 1929</span>
+    </p>
+  </div>
+
+  <p class="en reveal">The Centro's weight made control of it worth contesting, and Cuban politicians treated it as a power to keep on side. Tomás Estrada Palma, the first president of independent Cuba, called at the Centro on the day of his inauguration.</p>
+  <p class="gl reveal">O peso do Centro fixo que pagase a pena disputar o seu control, e os políticos cubanos tratárono como un poder que convén ter a favor. Tomás Estrada Palma, primeiro presidente da Cuba independente, visitou o Centro o mesmo día da súa toma de posesión.</p>
+
+  <p class="en reveal">It was not the only such body, and it was not open to everyone. The Centro Gallego covered men. In 1912 a group of women founded Solidaridad Pontevedresa to do for Galician women what it would not; in January 1917 they reconstituted it as <em>Hijas de Galicia</em>, a mutual health society that by 1924 had built its own hospital, with particular attention to the women most exposed to trafficking and exploitation. Other societies followed, among them the Naturales de Ortigueira in 1928.</p>
+  <p class="gl reveal">Non era o único organismo deste tipo, e non estaba aberto a todos. O Centro Galego cubría os homes. En 1912 un grupo de mulleres fundou Solidaridad Pontevedresa para facer polas galegas o que aquel non facía; en xaneiro de 1917 reconstituírona como <em>Hijas de Galicia</em>, sociedade mutua de saúde que en 1924 xa construíra o seu propio hospital, con atención particular ás mulleres máis expostas ao tráfico e á explotación. Seguíronlle outras sociedades, entre elas os Naturales de Ortigueira en 1928.</p>
+
+  <figure class="figure reveal">
+    <img loading="lazy" decoding="async" src="assets/hijas-de-galicia-statue.jpg" alt="A statue of a mother holding an infant beneath a Cuban flag, in the stairwell of the Hijas de Galicia hospital">
+    <figcaption>
+      <span class="en">The maternity statue in the Hijas de Galicia hospital, Havana, still a working maternity hospital</span>
+      <span class="gl">A estatua da maternidade no hospital Hijas de Galicia, Habana, aínda hoxe hospital materno</span>
+    </figcaption>
+  </figure>
+
+  <div class="reveal">
+    <div class="gallery gallery-wide">
+      <img loading="lazy" decoding="async" src="assets/poesia.jpg" alt="The La Moderna Poesía bookshop building in Havana">
+      <img loading="lazy" decoding="async" src="assets/sanatorio.jpg" alt="The Hijas de Galicia sanatorium, Havana">
+      <img loading="lazy" decoding="async" src="assets/s4-3.jpg" alt="Nurses of the Hijas de Galicia society in uniform">
+    </div>
+    <p class="caption">
+      <span class="en">first: La Moderna Poesía. second: the Hijas de Galicia sanatorium. third: nurses of the Hijas de Galicia</span>
+      <span class="gl">primeira: La Moderna Poesía. segunda: o sanatorio das Hijas de Galicia. terceira: enfermeiras das Hijas de Galicia</span>
+    </p>
+  </div>
+</section>
+
+<!-- ======================================================================
+     CHAPTER VI — THE RETURN
+     ====================================================================== -->
+<section class="chapter-divider" id="the-return">
+  <img loading="lazy" decoding="async" class="divider-bg" src="assets/s6-indianos.jpg" alt="" aria-hidden="true">
+  <div class="divider-content reveal">
+    <div class="chapter-num" aria-hidden="true">VI</div>
+    <div class="chapter-info">
+      <p class="chapter-label"><span class="en">Chapter Six</span><span class="gl">Capítulo sexto</span></p>
+      <h2><span class="en">The Return</span><span class="gl">O Regreso</span></h2>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">Remittances</span><span class="gl">As Remesas</span></h3>
+
+  <p class="en reveal">Most of the money that came back went into agriculture. It improved working conditions and household finances across the countryside, and it slowed the proletarianization of the small farmer. Emigrant savings bought the land that a smallholder would otherwise have had to leave.</p>
+  <p class="gl reveal">A maior parte do diñeiro que volveu foi á agricultura. Mellorou as condicións de traballo e as finanzas domésticas en todo o rural, e frenou a proletarización do pequeno labrego. Os aforros do emigrante mercaron a terra que doutro xeito o minifundista tería que abandonar.</p>
+
+  <p class="en reveal">Emigrant remittances also shaped Galician finance. Banco Pastor, the second-oldest bank in Spain, began in A Coruña in 1776 as a merchant house whose shipping line ran to American ports; emigrants sent their savings home through it, and managing that flow is what turned a shipping business into a bank. It took the Pastor name in 1925.</p>
+  <p class="gl reveal">As remesas dos emigrantes tamén moldearon as finanzas galegas. O Banco Pastor, o segundo banco máis antigo de España, naceu na Coruña en 1776 como casa mercantil cunha liña marítima cara a portos americanos; os emigrantes mandaban por ela os seus aforros á casa, e xestionar ese fluxo foi o que converteu un negocio naviero nun banco. Adoptou o nome Pastor en 1925.</p>
+
+  <p class="en reveal">But it is in culture and education that the mark of the Cuban Galicians is clearest. Money from Havana paid for monuments, theatres and cultural centres, among them the Curros Enríquez monument, the Escola de Artes e Oficios and the Teatro Rosalía de Castro.</p>
+  <p class="gl reveal">Pero é na cultura e na educación onde a pegada dos galegos de Cuba se ve máis clara. O diñeiro da Habana pagou monumentos, teatros e centros culturais, entre eles o monumento a Curros Enríquez, a Escola de Artes e Oficios e o Teatro Rosalía de Castro.</p>
+
+  <p class="en reveal">And it paid for schools. Forty-six Galician educational societies were already operating in Havana; across Cuba the number reached 179. Between them they financed 336 schools in Galicia, against an estimated shortfall of some 2,250, in a country where illiteracy still ran near seventy per cent. The map below shows where they landed.</p>
+  <p class="gl reveal">E pagou escolas. Corenta e seis sociedades de instrución galegas funcionaban xa na Habana; en toda Cuba chegaron a 179. Entre elas financiaron 336 escolas en Galiza, fronte a un déficit estimado dunhas 2.250, nun país onde o analfabetismo aínda rondaba o setenta por cento. O mapa de abaixo amosa onde foron parar.</p>
+
+  <div class="chart-wrap reveal">
+    <p class="table-title">
+      <span class="en">Emigrant-funded schools by judicial district</span>
+      <span class="gl">Escolas creadas pola emigración por partido xudicial</span>
+    </p>
+    <div class="chart-container">
+      <div id="escolas-map-svg"></div>
+    </div>
+    <p class="table-source">
+      <span class="en">Hover a district for its count. Districts with no reported schools are dark grey. The historical districts of Meira, Ribadeo and Pontedeume are not separate units in this basemap and their counts are not merged. Source: Antón Costa, as reproduced in Fraga Rodríguez.</span>
+      <span class="gl">Pasa o rato por un partido para ver a súa cifra. Os partidos sen escolas rexistradas aparecen en gris escuro. Os partidos históricos de Meira, Ribadeo e Pontedeume non son unidades separadas neste mapa base e as súas cifras non están fusionadas. Fonte: Antón Costa, reproducido en Fraga Rodríguez.</span>
+    </p>
+  </div>
+
+  <div class="reveal">
+    <div class="gallery gallery-wide">
+      <img loading="lazy" decoding="async" src="assets/curros_monument.jpg" alt="The monument to Curros Enríquez in A Coruña">
+      <img loading="lazy" decoding="async" src="assets/banco_pastor.jpg" alt="The Banco Pastor headquarters building in A Coruña, floodlit at night">
+      <img loading="lazy" decoding="async" src="assets/lema_school.jpg" alt="The Instituto Fernando Blanco de Lema at Cee">
+    </div>
+    <p class="caption">
+      <span class="en">first: monument to Curros Enríquez, A Coruña. second: Banco Pastor, A Coruña. third: Instituto Fernando Blanco de Lema</span>
+      <span class="gl">primeira: monumento a Curros Enríquez, A Coruña. segunda: Banco Pastor, A Coruña. terceira: Instituto Fernando Blanco de Lema</span>
+    </p>
+  </div>
+</section>
+
+<section class="prose">
+  <h3 class="reveal"><span class="en">Indianos</span><span class="gl">Os Indianos</span></h3>
+
+  <p class="en reveal">The returning emigrant who had done well was called an <em>indiano</em>, and he was impossible to miss. He came back in a white suit and a felt hat, with boleros and habaneras, with a vocabulary his neighbours did not have, and with capital.</p>
+  <p class="gl reveal">Ao emigrante que volvía tras facer fortuna chamábaselle <em>indiano</em>, e era imposible non velo. Voltaba con traxe branco e sombreiro de feltro, con boleros e habaneras, cun vocabulario que os seus veciños non tiñan, e con capital.</p>
+
+  <p class="en reveal">That capital rebuilt whole villages. <em>Arquitectura indiana</em>, with its verandas, glazed galleries, corner towers and tropical palettes on an Atlantic coast, is still the most visible measure of Cuban money in Galicia, and it turns up in private houses, in town halls and in the schools the emigrant societies paid for.</p>
+  <p class="gl reveal">Ese capital reconstruíu vilas enteiras. A <em>arquitectura indiana</em>, coas súas galerías acristaladas, miradoiros, torres de esquina e paletas tropicais nunha costa atlántica, segue a ser a medida máis visible do diñeiro cubano en Galiza, e aparece en casas particulares, en concellos e nas escolas que pagaron as sociedades de emigrantes.</p>
+
+  <figure class="figure-bleed reveal">
+    <img loading="lazy" decoding="async" src="assets/indiana_arc_3.jpg" alt="A blue and white indiano house with glazed galleries and a rooftop balustrade">
+    <figcaption>
+      <span class="en">An <em>indiano</em> house on the Galician coast</span>
+      <span class="gl">Unha casa <em>indiana</em> na costa galega</span>
+    </figcaption>
+  </figure>
+
+  <div class="reveal">
+    <div class="gallery gallery-wide">
+      <img loading="lazy" decoding="async" src="assets/indiana_arc_1.jpg" alt="House of the Moreno brothers, Ribadeo">
+      <img loading="lazy" decoding="async" src="assets/indiana_escola.jpg" alt="Escola La Devesana at Ortigueira">
+      <img loading="lazy" decoding="async" src="assets/casa-indiana-barreiros.jpg" alt="A pink indiano house with a slate-domed tower at Barreiros">
+    </div>
+    <p class="caption">
+      <span class="en">first: Casa dos Irmáns Moreno, Ribadeo. second: Escola La Devesana, Ortigueira. third: casa indiana, Barreiros</span>
+      <span class="gl">primeira: Casa dos Irmáns Moreno, Ribadeo. segunda: Escola La Devesana, Ortigueira. terceira: casa indiana, Barreiros</span>
+    </p>
+  </div>
+
+  <p class="en reveal">Not everyone came home rich, and Galicia knew it. The proverb that survives about Havana money is not admiring.</p>
+  <p class="gl reveal">Non todos volveron ricos, e Galiza sabíao. O refrán que sobrevive sobre o diñeiro da Habana non é de admiración.</p>
+</section>
+
+<div class="pull-quote reveal">
+  <blockquote>
+    <span class="en">&ldquo;Here comes the tavern-keeper, here comes that rum, that money from Havana comes late and lasts little.&rdquo;</span>
+    <span class="gl">&laquo;Icha viño, taberneira, icha viño desa cuba, que o diñeiro da Habana tarde vén e pouco dura.&raquo;</span>
+  </blockquote>
+  <cite>
+    <span class="en">&mdash; Galician popular saying</span>
+    <span class="gl">&mdash; Dito popular galego</span>
+  </cite>
+</div>
+
+<!-- closing image: the Centro Gallego as it stands today -->
+<section class="chapter-divider" aria-hidden="true">
+  <img loading="lazy" decoding="async" class="divider-bg" src="assets/gran-teatro-havana.jpg" alt="">
+</section>
+
+<!-- ======================================================================
+     CREDITS
+     ====================================================================== -->
+<section class="credits" id="credits">
+  <div class="credits-inner">
+    <h2 class="reveal"><span class="en">Credits</span><span class="gl">Créditos</span></h2>
+
+    <p class="en reveal">The primary source of research for this visualization, including archival images, is <em>Emigración e Historia Contemporánea. Galiza-Cuba</em> by <strong>Xan Fraga Rodríguez</strong> (A Coruña: AS-PG, 1994).</p>
+    <p class="gl reveal">A fonte principal de investigación desta visualización, incluídas as imaxes de arquivo, é <em>Emigración e Historia Contemporánea. Galiza-Cuba</em>, de <strong>Xan Fraga Rodríguez</strong> (A Coruña: AS-PG, 1994).</p>
+
+    <p class="en reveal"><strong>Xan Fraga Rodríguez</strong> (Carballo, 1958) is a historian, teacher and writer. He holds a degree in Geography and History, specializing in Contemporary History, from the Universitat Central de Barcelona, and a diploma in advanced studies in Political Science from the Universidad Complutense de Madrid. He is a member of the Asociación de Escritores en Lingua Galega and of the Instituto de Estudos Bergantiñáns, and was named <em>carballés do ano</em> in 1997. Alongside the Galiza-Cuba study, his work includes the multi-volume <em>Crónicas de Carballo</em>, a photographic chronicle of his town, and studies of Alfredo Brañas and of the Nova Canción Galega.</p>
+    <p class="gl reveal"><strong>Xan Fraga Rodríguez</strong> (Carballo, 1958) é historiador, profesor e escritor. É licenciado en Xeografía e Historia, especialidade de Historia Contemporánea, pola Universitat Central de Barcelona, e ten o diploma de estudos avanzados en Ciencias Políticas pola Universidade Complutense de Madrid. É membro da Asociación de Escritores en Lingua Galega e do Instituto de Estudos Bergantiñáns, e foi nomeado <em>carballés do ano</em> en 1997. Xunto ao estudo Galiza-Cuba, a súa obra inclúe os varios volumes das <em>Crónicas de Carballo</em>, unha crónica fotográfica da súa vila, e estudos sobre Alfredo Brañas e sobre a Nova Canción Galega.</p>
+
+    <ul class="credit-list reveal">
+      <li>
+        <div class="credit-what"><span class="en">Visualization produced by</span><span class="gl">Visualización producida por</span></div>
+        <div class="credit-who">Allen Shaibani</div>
+      </li>
+      <li>
+        <div class="credit-what"><span class="en">Content of Emigración e Historia Contemporánea interpreted by</span><span class="gl">Contido de Emigración e Historia Contemporánea interpretado por</span></div>
+        <div class="credit-who">Allen Shaibani</div>
+      </li>
+      <li>
+        <div class="credit-what"><span class="en">Archival photographs and postcards</span><span class="gl">Fotografías e postais de arquivo</span></div>
+        <div class="credit-who">Real Academia Galega</div>
+      </li>
+      <li>
+        <div class="credit-what"><span class="en">Ferrol and Lugo harbour photographs</span><span class="gl">Fotografías dos portos de Ferrol e Lugo</span></div>
+        <div class="credit-who">Arquivo Histórico Provincial de Lugo</div>
+      </li>
+      <li>
+        <div class="credit-what"><span class="en">Portrait of Urbano Feijoo de Sotomayor</span><span class="gl">Retrato de Urbano Feijoo de Sotomayor</span></div>
+        <div class="credit-who">Biblioteca Nacional de España</div>
+      </li>
+      <li>
+        <div class="credit-what"><span class="en">Judicial district boundaries</span><span class="gl">Límites dos partidos xudiciais</span></div>
+        <div class="credit-who">Instituto Geográfico Nacional</div>
+      </li>
+      <li>
+        <div class="credit-what"><span class="en">School counts by district</span><span class="gl">Escolas por partido</span></div>
+        <div class="credit-who">Antón Costa Rico</div>
+      </li>
+    </ul>
+
+    <h3 class="reveal"><span class="en">Sources &amp; Further Reading</span><span class="gl">Fontes e Lecturas</span></h3>
+    <ul class="source-list reveal">
+      <li><span class="author">Fraga Rodríguez, Xan.</span> <em>Emigración e Historia Contemporánea. Galiza-Cuba.</em> A Coruña: AS-PG, 1994.</li>
+      <li><span class="author">Alonso Álvarez, Luis.</span> <em>Comercio exterior e atraso económico.</em> <span class="en">Cited for the slaving-voyage and landing figures.</span><span class="gl">Citado para as cifras de expedicións e desembarcos.</span></li>
+      <li><span class="author">Costa Rico, Antón.</span> <span class="en">Schools founded by emigrant societies, by judicial district.</span><span class="gl">Escolas fundadas polas sociedades de emigrantes, por partido xudicial.</span></li>
+      <li><span class="author">Eiras Roel, Antonio.</span> &ldquo;Sobre las motivaciones de la emigración gallega a América y otros aspectos: un enfoque comparativo.&rdquo; <em>R.C.G. 5º Centenario</em>, no. 2, 1989.</li>
+      <li><span class="author">Iglesias, Fe.</span> &ldquo;Características de la inmigración española en Cuba, 1904&ndash;1930.&rdquo;</li>
+      <li><span class="author">Meijide Pardo, Antonio.</span> <span class="en">On the economic drivers of Galician emigration.</span><span class="gl">Sobre os motores económicos da emigración galega.</span></li>
+      <li><span class="author">Neira Vilas, Xosé.</span> <em>Galegos no Golfo de México.</em></li>
+      <li><span class="author">Vázquez González, Alejandro.</span> <em>Coordenadas de la emigración gallega a América, 1850&ndash;1930</em>; <em>Emigración gallega a América.</em></li>
+      <li><span class="author">Castro, Rosalía de.</span> &ldquo;¡Pra a Habana!&rdquo;, <em>Follas Novas.</em> Madrid &amp; Havana, 1880.</li>
+    </ul>
+
+    <p class="dedication reveal">
+      <span class="en">For Josefa and Arturo Castillo</span>
+      <span class="gl">Para Josefa e Arturo Castillo</span>
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="series">
+    <p class="series-label"><span class="en">Part of a series</span><span class="gl">Parte dunha serie</span></p>
+    <div class="series-links">
+      <span class="current"><span class="en">The Galicians in Cuba</span><span class="gl">Os Galegos en Cuba</span></span>
+      <a href="https://arabsincuba.com"><span class="en">The Arabs in Cuba &rarr;</span><span class="gl">Os Árabes en Cuba &rarr;</span></a>
+    </div>
+  </div>
+  <p><span class="en">The Galicians in Cuba &middot; galiciansincuba.com</span><span class="gl">Os Galegos en Cuba &middot; galiciansincuba.com</span></p>
+</footer>
+
+<script src="scripts.js?v=4"></script>
+<script src="map-escolas.js?v=4"></script>
+
+<!-- ======================================================================
+     REMOVED: the emigration-routes arc map that used to sit in Chapter II,
+     between the province table and "The Journey". It was drawn by
+     map-fluxos.js, which no longer exists anywhere in this project; the
+     per-province percentages of passengers by destination went with it.
+     To restore it you need those figures from Vázquez González,
+     "Transportes, migrantes y remesas", plus a Natural Earth 110m basemap.
+     ====================================================================== -->
+
+</body>
+</html>
