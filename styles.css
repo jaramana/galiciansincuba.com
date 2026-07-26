@@ -75,7 +75,14 @@ h1, h2, h3 {
 a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--text); }
 
-img { max-width: 100%; display: block; }
+/* Every <img> in index.html carries width/height attributes so the browser can
+   reserve the correct box before the bytes arrive. height:auto keeps them
+   responsive; anything that genuinely needs a fixed height (.gallery img,
+   .cover-bg, .divider-bg, .frames img) overrides this with a more specific
+   rule. Without the reserved box a slow image renders as nothing at all
+   rather than as an empty space, which is what made the heaviest figure look
+   broken on phones. */
+img { max-width: 100%; height: auto; display: block; }
 
 em { font-style: italic; }
 
@@ -507,7 +514,7 @@ blockquote.inline-quote p + p { margin-top: 0.9rem; }
 }
 
 /* Panels pulled up over the pinned background.
-   The trailing 50vh is runway: panel text sits centred in its 100vh block, so
+   The trailing 50vh is runway: panel text sits centered in its 100vh block, so
    without it the section would release — and the page scroll on — while the
    last panel's text was still mid-screen. */
 .sticky-panels {

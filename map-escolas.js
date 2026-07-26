@@ -79,7 +79,7 @@
 
   // ─── COLOR SCALE ──────────────────────────────────────────────────────────
   // Interpolates from near-black to the site accent green.
-  // Districts with 0 schools get a distinct dark-grey.
+  // Districts with 0 schools get a distinct dark-gray.
   // COLOR_HIGH tracks --accent in styles.css, so restyling :root restyles the map.
   const COLOR_ZERO = '#1e1e1e';
   const COLOR_LOW  = '#0f1a17';   // very dark green-black for count=1
@@ -302,7 +302,7 @@
             e.preventDefault();
             const t0 = e.touches[0];
             showTip(t0.clientX, t0.clientY);
-            // centre it for small screens
+            // center it for small screens
             tooltip.style.left      = '50%';
             tooltip.style.top       = '8px';
             tooltip.style.transform = 'translateX(-50%)';
@@ -353,7 +353,7 @@
         r0.setAttribute('stroke', '#333');
         r0.setAttribute('stroke-width', '0.5');
         lg.appendChild(r0);
-        // Label centred vertically on swatch
+        // Label centered vertically on swatch
         const noData = document.documentElement.getAttribute('data-lang') === 'gl'
                         ? 'Sen datos' : 'No data';
         addText(lg, svgNS, 36, SWATCH_H * 0.76, noData, FONT, 'rgba(240,236,228,0.4)');
