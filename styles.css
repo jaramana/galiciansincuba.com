@@ -409,6 +409,17 @@ html[data-lang="gl"] table.en { display: none; }
 }
 .prose h3:first-child { margin-top: 0; }
 
+/* Two .prose sections in a row would stack 5rem of bottom padding on 5rem of
+   top padding: ~160px of blank column. That is right before a chapter divider
+   but wrong between two paragraphs of continuous prose, where it reads as a
+   mistake. Collapse the pair into a single deliberate gap, sized by what
+   actually follows: a paragraph's worth when the prose just runs on, more when
+   a new subsection opens with an <h3>. */
+.prose + .prose { padding-top: 0; }
+.prose:has(+ .prose) { padding-bottom: 0; }
+.prose + .prose > *:first-child { margin-top: 2.4rem; }
+.prose + .prose > h3:first-child { margin-top: 4.5rem; }
+
 .prose ul {
   list-style: none;
   margin-top: 1.3rem;
