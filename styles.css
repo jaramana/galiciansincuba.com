@@ -340,17 +340,22 @@ html[data-lang="gl"] table.en { display: none; }
   padding: 4.5rem var(--pad-x);
   overflow: hidden;
 }
+/* Two levers control how bright a chapter divider reads: the image's own
+   opacity, and the darkness of the gradient laid over it. Both were lifted
+   about 10% on 2026-07-25 — raise opacity or lower the gradient's mid stop
+   to go brighter still, but keep the h2 legible over the busiest plate
+   (Chapter III, the stacked A Coruña quay photographs). */
 .divider-bg {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
-  opacity: 0.3;
+  opacity: 0.33;
 }
 .chapter-divider::after {
   content: "";
   position: absolute; inset: 0;
   background: linear-gradient(180deg,
-              rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 50%, rgba(10,10,10,0.95) 100%);
+              rgba(10,10,10,0.93) 0%, rgba(10,10,10,0.50) 50%, rgba(10,10,10,0.93) 100%);
 }
 .divider-content {
   position: relative;
